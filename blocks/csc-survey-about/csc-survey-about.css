@@ -1,0 +1,64 @@
+/* blocks/csc-survey-about/csc-survey-about.css */
+
+.csc-survey-about { padding: 0; }
+
+.csc-survey-about .csa-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+
+.csc-survey-about .csa-row:last-of-type { margin-bottom: 0; }
+
+.csc-survey-about .csa-row label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sw-body-color);
+  letter-spacing: 0.02em;
+}
+
+.csc-survey-about .csa-req { color: var(--sw-teal-dark); margin-left: 2px; }
+
+.csc-survey-about .csa-row select,
+.csc-survey-about .csa-row input[type="email"],
+.csc-survey-about .csa-row input[type="text"] {
+  width: 100%;
+  border: 1.5px solid var(--sw-border);
+  border-radius: 8px;
+  padding: 10px 13px;
+  font-size: 13px;
+  font-family: inherit;
+  background: var(--sw-white);
+  color: var(--sw-charcoal);
+  appearance: none;
+}
+
+.csc-survey-about .csa-row select:focus,
+.csc-survey-about .csa-row input:focus { outline: none; border-color: var(--sw-teal); }
+
+.csc-survey-about .csa-row select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23009CBD' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  padding-right: 34px;
+}
+
+.csc-survey-about .csa-note {
+  font-size: 11px;
+  color: var(--sw-muted);
+  margin-top: 4px;
+  line-height: 1.45;
+}
+
+.csc-survey-about .csa-req-note {
+  font-size: 11px;
+  color: var(--sw-muted);
+  margin-top: 1rem;
+  text-align: right;
+}
+
+.csc-survey-about .csa-req-note span {
+  color: var(--sw-teal-dark);
+  font-weight: 700;
+}

@@ -1,0 +1,93 @@
+/* blocks/csc-survey-footer/csc-survey-footer.css */
+
+.csc-survey-footer { padding: 0; }
+
+.csc-survey-footer .csf-bar {
+  background: var(--sw-navy);
+  padding: 1.35rem 2.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.csc-survey-footer .csf-note {
+  font-size: 11px;
+  color: rgb(255 255 255 / 60%);
+  max-width: 340px;
+  line-height: 1.55;
+}
+
+.csc-survey-footer .csf-error {
+  font-size: 12px;
+  color: #ff6b6b;
+  font-weight: 500;
+  display: none;
+  margin-top: 8px;
+  width: 100%;
+}
+
+.csc-survey-footer .csf-error.visible { display: block; }
+
+.csc-survey-footer .csf-submit {
+  background: var(--sw-amber);
+  color: var(--sw-navy);
+  border: none;
+  border-radius: 8px;
+  padding: 12px 28px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.15s;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.csc-survey-footer .csf-submit:hover    { opacity: 0.87; }
+.csc-survey-footer .csf-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+.csc-survey-footer .csf-submit svg      { width: 16px; height: 16px; }
+
+/* Thank-you */
+.csc-survey-footer .csf-thankyou {
+  display: none;
+  background: var(--sw-white);
+  padding: 3.5rem 2.25rem;
+  text-align: center;
+}
+
+.csc-survey-footer .csf-thankyou.visible { display: block; }
+
+.csc-survey-footer .csf-ty-icon  { font-size: 48px; margin-bottom: 1.25rem; }
+
+.csc-survey-footer .csf-ty-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--sw-navy);
+  margin-bottom: 0.75rem;
+}
+
+.csc-survey-footer .csf-ty-body {
+  font-size: 14px;
+  color: var(--sw-muted);
+  line-height: 1.65;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.csc-survey-footer .csf-teal {
+  color: var(--sw-teal-dark);
+  font-weight: 600;
+}
+
+@media (width <= 520px) {
+  .csc-survey-footer .csf-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+}

@@ -1,0 +1,42 @@
+/* blocks/csc-friction-log/csc-friction-log.css */
+
+.csc-friction-log { padding: 0; }
+
+.csc-friction-log .cfl-field { margin-bottom: 1.75rem; }
+.csc-friction-log .cfl-field:last-child { margin-bottom: 0; }
+
+.csc-friction-log .cfl-friction-box {
+  background: var(--sw-white);
+  border-radius: var(--sw-radius);
+  border: 1.5px solid #e8c060;
+  padding: 1.1rem 1.25rem;
+  box-shadow: var(--sw-shadow);
+}
+
+.csc-friction-log .cfl-friction-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #7a4f00;
+}
+
+.csc-friction-log .cfl-friction-box textarea {
+  width: 100%;
+  border: 1.5px solid #e0c060;
+  border-radius: 8px;
+  padding: 10px 12px;
+  resize: vertical;
+  line-height: 1.55;
+  background: var(--sw-white);
+  color: var(--sw-charcoal);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.csc-friction-log .cfl-friction-box textarea:focus { outline: none; border-color: var(--sw-amber-dark); }
+.csc-friction-log .cfl-friction-box textarea::placeholder { color: #9aaa88; }

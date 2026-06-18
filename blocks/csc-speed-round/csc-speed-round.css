@@ -1,0 +1,42 @@
+/* blocks/csc-speed-round/csc-speed-round.css */
+
+.csc-speed-round { padding: 0; }
+
+.csc-speed-round .csr-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e8eef2;
+}
+
+.csc-speed-round .csr-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+.csc-speed-round .csr-row label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sw-body-color);
+  min-width: 185px;
+  flex-shrink: 0;
+  line-height: 1.4;
+}
+
+.csc-speed-round .csr-row input[type="text"] {
+  flex: 1;
+  border: 1.5px solid var(--sw-border);
+  border-radius: 8px;
+  padding: 8px 11px;
+  background: var(--sw-white);
+  color: var(--sw-charcoal);
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.csc-speed-round .csr-row input[type="text"]:focus { outline: none; border-color: var(--sw-teal); }
+.csc-speed-round .csr-row input[type="text"]::placeholder { color: #9ab0bb; }
+
+@media (width <= 520px) {
+  .csc-speed-round .csr-row { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .csc-speed-round .csr-row label { min-width: unset; }
+  .csc-speed-round .csr-row input[type="text"] { width: 100%; }
+}

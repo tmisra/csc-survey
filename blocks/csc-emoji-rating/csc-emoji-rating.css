@@ -1,0 +1,45 @@
+/* blocks/csc-emoji-rating/csc-emoji-rating.css */
+
+.csc-emoji-rating { padding: 0; }
+
+.csc-emoji-rating .cer-scale {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.csc-emoji-rating .cer-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  padding: 10px 13px;
+  border-radius: var(--sw-radius);
+  border: 1.5px solid var(--sw-border);
+  background: var(--sw-white);
+  transition: all 0.15s;
+  min-width: 58px;
+  user-select: none;
+}
+
+.csc-emoji-rating .cer-opt:hover    { border-color: var(--sw-teal); background: var(--sw-teal-tint); }
+.csc-emoji-rating .cer-opt.selected { border-color: var(--sw-navy); background: var(--sw-navy-tint); }
+
+.csc-emoji-rating .cer-emoji { font-size: 24px; line-height: 1; }
+
+.csc-emoji-rating .cer-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--sw-muted);
+  text-align: center;
+  line-height: 1.3;
+}
+
+.csc-emoji-rating .cer-opt.selected .cer-label { color: var(--sw-navy); }
+
+@media (width <= 520px) {
+  .csc-emoji-rating .cer-scale { gap: 5px; }
+  .csc-emoji-rating .cer-opt   { min-width: 50px; padding: 8px 9px; }
+}

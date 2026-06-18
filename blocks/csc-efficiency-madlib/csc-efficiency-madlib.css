@@ -1,0 +1,38 @@
+/* blocks/csc-efficiency-madlib/csc-efficiency-madlib.css */
+
+.csc-efficiency-madlib { padding: 0; }
+
+.csc-efficiency-madlib .cem-box {
+  background: var(--sw-navy-tint);
+  border-radius: var(--sw-radius);
+  border: 1.5px solid #a8c8d8;
+  padding: 1.35rem 1.5rem;
+  font-size: 14px;
+  color: var(--sw-charcoal);
+  line-height: 3.2;
+  box-shadow: var(--sw-shadow);
+}
+
+.csc-efficiency-madlib .cem-fill {
+  border: none;
+  border-bottom: 2px solid var(--sw-teal-dark);
+  background: transparent;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--sw-navy);
+  font-weight: 500;
+  padding: 0 5px;
+  outline: none;
+  min-width: 80px;
+}
+
+.csc-efficiency-madlib .cem-fill:focus {
+  background: rgb(0 156 189 / 10%);
+  border-radius: 4px 4px 0 0;
+}
+
+.csc-efficiency-madlib .cem-fill::placeholder {
+  color: #7aaabb;
+  font-style: italic;
+  font-weight: 400;
+}

@@ -1,0 +1,105 @@
+/* blocks/csc-survey-header/csc-survey-header.css
+ * All selectors scoped to .csc-survey-header per da-block-collection convention.
+ */
+
+.csc-survey-header { padding: 0; }
+
+.csc-survey-header .csh-header {
+  background: var(--sw-navy);
+  padding: 2rem 2.25rem 1.75rem;
+}
+
+.csc-survey-header .csh-logo {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 1.4rem;
+}
+
+.csc-survey-header .csh-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.csc-survey-header .csh-bar {
+  height: 7px;
+  border-radius: 4px;
+}
+
+.csc-survey-header .csh-bar-1 { width: 26px; background: var(--sw-amber); }
+.csc-survey-header .csh-bar-2 { width: 34px; background: var(--sw-teal); }
+.csc-survey-header .csh-bar-3 { width: 26px; background: rgb(255 255 255 / 22%); }
+
+.csc-survey-header .csh-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgb(255 255 255 / 60%);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.csc-survey-header h1 {
+  font-size: 30px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.15;
+  margin: 0 0 0.6rem;
+  letter-spacing: -0.01em;
+}
+
+.csc-survey-header p {
+  font-size: 14px;
+  color: rgb(255 255 255 / 78%);
+  line-height: 1.65;
+  max-width: 460px;
+  margin: 0;
+}
+
+/* Progress strip */
+.csc-survey-header .csh-progress {
+  background: var(--sw-navy-dark);
+  padding: 11px 2.25rem 13px;
+}
+
+.csc-survey-header .csh-prog-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 7px;
+}
+
+.csc-survey-header .prog-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: rgb(255 255 255 / 55%);
+  letter-spacing: 0.04em;
+}
+
+.csc-survey-header .prog-pct {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sw-teal);
+}
+
+.csc-survey-header .csh-prog-track {
+  height: 4px;
+  background: rgb(255 255 255 / 14%);
+  border-radius: 2px;
+}
+
+.csc-survey-header .prog-fill {
+  height: 4px;
+  background: var(--sw-teal);
+  border-radius: 2px;
+  width: 10%;
+  transition: width 0.4s ease;
+}
+
+@media (width <= 520px) {
+  .csc-survey-header .csh-header,
+  .csc-survey-header .csh-progress {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+}

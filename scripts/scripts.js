@@ -1,132 +1,201 @@
+/**
+ * scripts/scripts.js
+ * Stagwell CSC Survey — built on aemsites/da-block-collection
+ *
+ * Follows the da-block-collection / aem-boilerplate pattern exactly:
+ *  - Import utilities from aem.js
+ *  - buildAutoBlocks()   — wrap the survey sections in the card shell
+ *  - decorateMain()      — call standard aem.js decorators
+ *  - loadPage()          — eager / lazy / delayed phases
+ *
+ * Also exposes window.SWsurvey — a lightweight cross-block bus for:
+ *   register(key, fn) — blocks register their data collectors
+ *   collectAll()      — aggregates all data at submit time
+ *   updateProgress(n) — advances the progress bar
+ *   validate()        — fires validation on survey-about block
+ *   submit()          — POST to Formspree
+ */
+
 import {
   buildBlock,
   loadHeader,
   loadFooter,
   decorateButtons,
   decorateIcons,
+  decorateSections,
   decorateBlocks,
   decorateTemplateAndTheme,
-  getMetadata,
   waitForFirstImage,
   loadSection,
   loadSections,
   loadCSS,
-  sampleRUM,
-  readBlockConfig,
+  getMetadata,
   toClassName,
-  toCamelCase,
 } from './aem.js';
 
-/**
- * Builds hero block and prepends to main in a new section.
- * @param {Element} main The container element
- */
-function buildHeroBlock(main) {
-  const h1 = main.querySelector('h1');
-  const picture = main.querySelector('picture');
-  // eslint-disable-next-line no-bitwise
-  if (h1 && picture && (h1.compareDocumentPosition(picture) & Node.DOCUMENT_POSITION_PRECEDING)) {
-    const section = document.createElement('div');
-    section.append(buildBlock('hero', { elems: [picture, h1] }));
-    main.prepend(section);
-  }
-}
+const FORMSPREE = 'https://formspree.io/f/xrevypor';
 
-/**
- * load fonts.css and set a session storage flag
- */
-async function loadFonts() {
-  await loadCSS(`${window.hlx.codeBasePath}/styles/fonts.css`);
-  try {
-    if (!window.location.hostname.includes('localhost')) sessionStorage.setItem('fonts-loaded', 'true');
-  } catch (e) {
-    // do nothing
-  }
-}
+/* ── Shared survey bus ── */
+window.SWsurvey = (() => {
+  const collectors = {};
+  const STEPS = [10, 20, 32, 44, 55, 65, 75, 86, 95];
 
-function autolinkModals(doc) {
-  doc.addEventListener('click', async (e) => {
-    const origin = e.target.closest('a');
-    if (origin && origin.href && origin.href.includes('/modals/')) {
-      e.preventDefault();
-      const { openModal } = await import(`${window.hlx.codeBasePath}/blocks/modal/modal.js`);
-      openModal(origin.href);
+  function register(key, fn) {
+    collectors[key] = fn;
+  }
+
+  function collectAll() {
+    const data = {};
+    Object.values(collectors).forEach((fn) => {
+      try { Object.assign(data, fn()); } catch (e) { /* block not ready */ }
+    });
+    return data;
+  }
+
+  function updateProgress(stepIndex) {
+    const idx = Math.min(Math.max(stepIndex, 0), STEPS.length - 1);
+    const pct = STEPS[idx];
+    const fill = document.querySelector('.prog-fill');
+    const pctEl = document.querySelector('.prog-pct');
+    const lblEl = document.querySelector('.prog-label');
+    if (fill) fill.style.width = `${pct}%`;
+    if (pctEl) pctEl.textContent = `${pct}%`;
+    const mins = [7, 6, 5, 5, 4, 3, 2, 2, 1][idx];
+    const sec = Math.min(Math.ceil(idx / 2) + 1, 5);
+    if (lblEl) lblEl.textContent = `Section ${sec} of 5 · About ${mins} min left`;
+  }
+
+  function validate() {
+    // Dispatch cancellable event to the survey-about block
+    const aboutBlock = document.querySelector('.csc-survey-about');
+    if (!aboutBlock) return true;
+    const ev = new CustomEvent('sw:validate', { bubbles: false, cancelable: true });
+    const notCancelled = aboutBlock.dispatchEvent(ev);
+    return notCancelled;
+  }
+
+  async function submit() {
+    const btn = document.getElementById('sw-submit-btn');
+    const errEl = document.getElementById('sw-submit-error');
+    if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+    if (errEl) errEl.classList.remove('visible');
+
+    try {
+      const res = await fetch(FORMSPREE, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(collectAll()),
+      });
+
+      if (res.ok) {
+        const formBody = document.getElementById('sw-form-body');
+        const footer = document.querySelector('.csc-survey-footer');
+        const thanks = document.getElementById('sw-thankyou');
+        if (formBody) formBody.style.display = 'none';
+        if (footer) footer.style.display = 'none';
+        if (thanks) thanks.classList.add('visible');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        const data = await res.json();
+        throw new Error(data.error || `Server error ${res.status}`);
+      }
+    } catch (err) {
+      if (errEl) {
+        errEl.textContent = `Something went wrong — please try again. (${err.message})`;
+        errEl.classList.add('visible');
+      }
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = `Submit brief <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"/>
+          <polyline points="12 5 19 12 12 19"/></svg>`;
+      }
     }
-  });
-}
+  }
+
+  return {
+    register, collectAll, updateProgress, validate, submit,
+  };
+})();
 
 /**
- * Builds all synthetic blocks in a container element.
- * @param {Element} main The container element
+ * buildAutoBlocks — da-block-collection convention.
+ * For the survey template, we:
+ *   1. Inject the review ribbon (if review-mode metadata = true)
+ *   2. Wrap the form and all inner sections in a survey-wrapper div
+ *   3. Wire the form submit to SWsurvey.submit
  */
 function buildAutoBlocks(main) {
   try {
-    if (!main.querySelector('.hero')) buildHeroBlock(main);
-  } catch (error) {
-    // eslint-disable-next-line no-console
-    console.error('Auto Blocking failed', error);
-  }
-}
+    // Review ribbon
+    const reviewMode = getMetadata('review-mode');
+    if (reviewMode === 'true') {
+      const ribbon = document.createElement('div');
+      ribbon.className = 'review-ribbon';
+      ribbon.innerHTML = `<span aria-hidden="true">✏️</span>
+        <span><strong>Final feedback round</strong> — Please review and share any last
+        comments before this is built in Adobe Learning Manager. Not for distribution
+        to agencies yet.</span>`;
+      main.before(ribbon);
+    }
 
-/**
- * Decorates all sections in a container element.
- * @param {Element} main The container element
- */
-function decorateSections(main) {
-  main.querySelectorAll(':scope > div').forEach((section) => {
-    const wrappers = [];
-    let defaultContent = false;
-    [...section.children].forEach((e) => {
-      if (e.classList.contains('richtext')) {
-        e.removeAttribute('class');
-        if (!defaultContent) {
-          const wrapper = document.createElement('div');
-          wrapper.classList.add('default-content-wrapper');
-          wrappers.push(wrapper);
-          defaultContent = true;
-        }
-      } else if (e.tagName === 'DIV' || !defaultContent) {
-        const wrapper = document.createElement('div');
-        wrappers.push(wrapper);
-        defaultContent = e.tagName !== 'DIV';
-        if (defaultContent) wrapper.classList.add('default-content-wrapper');
+    // Only run on survey-template pages
+    const template = toClassName(getMetadata('template'));
+    if (template !== 'csc-survey') return;
+
+    // Wrap everything in the survey card
+    const wrapper = document.createElement('div');
+    wrapper.className = 'survey-wrapper';
+
+    const form = document.createElement('form');
+    form.id = 'survey-form';
+    form.noValidate = true;
+
+    const body = document.createElement('div');
+    body.className = 'survey-body';
+    body.id = 'sw-form-body';
+
+    const sections = [...main.children];
+    // First section = header block (outside form)
+    const headerSection = sections.shift();
+    // Last section = footer block (inside form, outside body)
+    const footerSection = sections.pop();
+
+    sections.forEach((sec, i) => {
+      if (i > 0) {
+        const divider = document.createElement('div');
+        divider.className = 'sw-divider';
+        body.appendChild(divider);
       }
-      wrappers[wrappers.length - 1].append(e);
+      body.appendChild(sec);
     });
 
-    // Add wrapped content back
-    wrappers.forEach((wrapper) => section.append(wrapper));
-    section.classList.add('section');
-    section.dataset.sectionStatus = 'initialized';
-    section.style.display = 'none';
+    form.appendChild(body);
+    if (footerSection) form.appendChild(footerSection);
 
-    // Process section metadata
-    const sectionMeta = section.querySelector('div.section-metadata');
-    if (sectionMeta) {
-      const meta = readBlockConfig(sectionMeta);
-      Object.keys(meta).forEach((key) => {
-        if (key === 'style') {
-          const styles = meta.style
-            .split(',')
-            .filter((style) => style)
-            .map((style) => toClassName(style.trim()));
-          styles.forEach((style) => section.classList.add(style));
-        } else {
-          section.dataset[toCamelCase(key)] = meta[key];
-        }
-      });
-      sectionMeta.parentNode.remove();
-    }
-  });
+    wrapper.appendChild(headerSection || document.createElement('div'));
+    wrapper.appendChild(form);
+
+    main.appendChild(wrapper);
+
+    // Wire form submit
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!window.SWsurvey.validate()) return;
+      await window.SWsurvey.submit();
+    });
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Error in buildAutoBlocks', error);
+  }
 }
 
 /**
  * Decorates the main element.
- * @param {Element} main The main element
+ * Follows da-block-collection pattern exactly.
  */
-// eslint-disable-next-line import/prefer-default-export
-export function decorateMain(main) {
-  // hopefully forward compatible button decoration
+function decorateMain(main) {
   decorateButtons(main);
   decorateIcons(main);
   buildAutoBlocks(main);
@@ -135,41 +204,24 @@ export function decorateMain(main) {
 }
 
 /**
- * Loads everything needed to get to LCP.
- * @param {Element} doc The container element
+ * Loads everything needed to make LCP as fast as possible.
  */
 async function loadEager(doc) {
-  doc.documentElement.lang = 'en';
+  document.documentElement.lang = 'en';
   decorateTemplateAndTheme();
-  if (getMetadata('breadcrumbs').toLowerCase() === 'true') {
-    doc.body.dataset.breadcrumbs = true;
-  }
   const main = doc.querySelector('main');
   if (main) {
     decorateMain(main);
-    doc.body.classList.add('appear');
+    document.body.classList.add('appear');
     await loadSection(main.querySelector('.section'), waitForFirstImage);
-  }
-
-  sampleRUM.enhance();
-
-  try {
-    /* if desktop (proxy for fast connection) or fonts already loaded, load fonts.css */
-    if (window.innerWidth >= 900 || sessionStorage.getItem('fonts-loaded')) {
-      loadFonts();
-    }
-  } catch (e) {
-    // do nothing
   }
 }
 
 /**
- * Loads everything that doesn't need to be delayed.
- * @param {Element} doc The container element
+ * Loads everything that doesn't need to be eagerly loaded.
+ * da-block-collection: header/footer + remaining sections
  */
 async function loadLazy(doc) {
-  autolinkModals(doc);
-
   const main = doc.querySelector('main');
   await loadSections(main);
 
@@ -177,56 +229,25 @@ async function loadLazy(doc) {
   const element = hash ? doc.getElementById(hash.substring(1)) : false;
   if (hash && element) element.scrollIntoView();
 
-  loadHeader(doc.querySelector('header'));
-  loadFooter(doc.querySelector('footer'));
+  // da-block-collection loads header/footer lazily — survey has neither
+  // loadHeader(doc.querySelector('header'));
+  // loadFooter(doc.querySelector('footer'));
 
   loadCSS(`${window.hlx.codeBasePath}/styles/lazy-styles.css`);
-  loadFonts();
 }
 
 /**
- * Loads everything that happens a lot later,
- * without impacting the user experience.
+ * Loads everything that happens post-LCP (analytics, delayed JS, etc.)
+ * Fires 3 seconds after LCP.
  */
 function loadDelayed() {
   window.setTimeout(() => import('./delayed.js'), 3000);
-  // load anything that can be postponed to the latest here
-}
-
-async function loadSidekick() {
-  if (document.querySelector('aem-sidekick')) {
-    import('./sidekick.js');
-    return;
-  }
-
-  document.addEventListener('sidekick-ready', () => {
-    import('./sidekick.js');
-  });
 }
 
 async function loadPage() {
   await loadEager(document);
   await loadLazy(document);
   loadDelayed();
-  loadSidekick();
-}
-
-// UE Editor support before page load
-if (/\.(stage-ue|ue)\.da\.live$/.test(window.location.hostname)) {
-  // eslint-disable-next-line import/no-unresolved
-  await import(`${window.hlx.codeBasePath}/ue/scripts/ue.js`).then(({ default: ue }) => ue());
 }
 
 loadPage();
-
-(function da() {
-  const { searchParams } = new URL(window.location.href);
-
-  const lp = searchParams.get('dapreview');
-  // eslint-disable-next-line import/no-unresolved
-  if (lp) import('https://da.live/scripts/dapreview.js').then((mod) => mod.default(loadPage));
-
-  const exp = searchParams.get('daexperiment');
-  // eslint-disable-next-line import/no-unresolved
-  if (exp) import('https://da.live/nx/public/plugins/exp/exp.js');
-}());
